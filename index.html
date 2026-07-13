@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini-Word — Exercices de mise en forme</title>
+<link rel="stylesheet" href="css/editeur-exercice-v2.css">
+</head>
+<body>
+
+<header class="titlebar">
+  <div class="app-icon" title="Mini-Word">W</div>
+  <button class="autosave-pill" id="autosavePill" onclick="toggleAutosave()" title="Enregistrement automatique">
+    <span class="as-knob" id="asKnob"></span>
+    <span id="asLabel">Enregistrement automatique : Désactivé</span>
+  </button>
+  <button class="autosave-pill" id="tutorialPill" onclick="toggleTutorialMode()" title="Mode tutoriel : fait clignoter le bouton à utiliser">
+    <span class="as-knob" id="tutorialKnob"></span>
+    <span id="tutorialLabel">Mode tutoriel : Désactivé</span>
+  </button>
+  <div class="quick-access" aria-label="Barre d'outils Accès rapide">
+    <button class="qa-btn" onclick="doSave()" title="Enregistrer (Ctrl+S)"><svg class="svgi" viewBox="0 0 20 20"><path d="M3.5 3h10l3 3v11a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5V3.5a.5.5 0 0 1 .5-.5z"/><rect x="5.5" y="3" width="6" height="4"/><rect x="5" y="11.5" width="10" height="5.5"/></svg></button>
+    <button class="qa-btn" onclick="cmd('undo')" title="Annuler (Ctrl+Z)"><svg class="svgi" viewBox="0 0 20 20"><path d="M7 5.5 3 9.5l4 4"/><path d="M3 9.5h8.5a5 5 0 0 1 0 10H9.5"/></svg></button>
+    <button class="qa-btn" onclick="cmd('redo')" title="Rétablir (Ctrl+Y)"><svg class="svgi" viewBox="0 0 20 20"><path d="M13 5.5l4 4-4 4"/><path d="M17 9.5H8.5a5 5 0 0 0 0 10h2"/></svg></button>
+  </div>
+  <div class="doc-title" id="docTitle">
+    <span id="docTitleName">Document1</span><span class="doc-app"> – Word</span>
+    <span class="doc-saved" id="docSaved"></span>
+  </div>
+  <button class="tb-search" onclick="openModal('findModal')" title="Rechercher (Ctrl+F)">
+    <svg class="svgi" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5"/><line x1="12.3" y1="12.3" x2="17" y2="17"/></svg> <span>Rechercher</span>
+  </button>
+  <div class="header-tools">
+    <input type="text" id="studentName" placeholder="Nom de l'élève…" title="Auteur du document">
+    <span id="timer" title="Chronomètre de l'exercice"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M10 6v4l3 2"/></svg> 00:00</span>
+    <div class="avatar" title="Compte"><svg class="svgi" viewBox="0 0 20 20" stroke-width="1.4"><circle cx="10" cy="7.2" r="3.2"/><path d="M3.5 17c1-3.7 4-5.6 6.5-5.6s5.5 1.9 6.5 5.6"/></svg></div>
+  </div>
+  <div class="win-controls" aria-hidden="true">
+    <span class="wc"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><line x1="4" y1="10" x2="16" y2="10"/></svg></span><span class="wc"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><rect x="4.5" y="4.5" width="11" height="11"/></svg></span><span class="wc wc-close"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><line x1="4.5" y1="4.5" x2="15.5" y2="15.5"/><line x1="15.5" y1="4.5" x2="4.5" y2="15.5"/></svg></span>
+  </div>
+</header>
+
+<div class="ribbon">
+  <div class="tabs">
+    <button class="tab-file" onclick="toggleBackstage(true)">Fichier</button>
+    <button class="tab active" onclick="showTab('accueil',this)">Accueil</button>
+    <button class="tab" onclick="showTab('mep',this)">Mise en page</button>
+    <button class="tab" onclick="showTab('affichage',this)">Affichage</button>
+    <button class="tab tab-context hidden" id="tableToolsTab" onclick="showTab('tabletools',this)">Outils de tableau</button>
+    <span class="tabs-right">
+      <span class="badge" id="levelBadge">Exercices de mise en forme</span>
+    </span>
+  </div>
+
+  <div class="tabpane" id="tab-accueil">
+    <div class="group">
+      <div class="tools">
+        <button class="big-btn" onclick="pasteFromClipboard()" title="Coller (Ctrl+V)"><span class="ico"><svg class="svgi-lg" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="1.5"/><rect x="8.5" y="2.3" width="7" height="3" rx="1"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="14.5" x2="16" y2="14.5"/><line x1="8" y1="18" x2="13" y2="18"/></svg></span>Coller</button>
+        <div class="stack">
+          <button class="sm-btn" onclick="docCut()" title="Couper (Ctrl+X)"><svg class="svgi" viewBox="0 0 20 20"><circle cx="5" cy="5.3" r="1.9"/><circle cx="5" cy="14.7" r="1.9"/><line x1="6.4" y1="6.5" x2="17" y2="15.5"/><line x1="6.4" y1="13.5" x2="17" y2="4.5"/></svg> Couper</button>
+          <button class="sm-btn" onclick="docCopy()" title="Copier (Ctrl+C)"><svg class="svgi" viewBox="0 0 20 20"><rect x="3" y="3" width="10.5" height="10.5" rx="1" fill="#fff"/><rect x="6.5" y="6.5" width="10.5" height="10.5" rx="1"/></svg> Copier</button>
+          <button class="sm-btn" id="painterBtn" onclick="copyFormat()" title="Reproduire la mise en forme"><svg class="svgi" viewBox="0 0 20 20"><path d="M15.5 2.3a2 2 0 0 1 2 2L9.2 12.6l-3.4 1 1-3.4L15.5 2.3z"/><path d="M9.2 12.6 5 17"/><path d="M3 17.5c.3-1.2 1.3-2 2.5-2s2.2.8 2.5 2"/></svg> Reproduire</button>
+        </div>
+      </div>
+      <div class="glabel">Presse-papiers</div>
+    </div>
+    <div class="gsep"></div>
+    <div class="group">
+      <div class="tools tools-2rows">
+        <div class="trow">
+          <select id="fontNameSelect" onchange="setFontFamily(this.value)" title="Police">
+            <option value="Aptos" selected>Aptos</option><option value="Calibri">Calibri</option>
+            <option value="Arial">Arial</option><option value="Georgia">Georgia</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Courier New">Courier New</option><option value="Verdana">Verdana</option>
+          </select>
+          <select id="fontSizeSelect" onchange="setFontSizePt(this.value)" title="Taille de police (points)">
+            <option value="8">8</option><option value="9">9</option>
+            <option value="10">10</option><option value="11" selected>11</option>
+            <option value="12">12</option><option value="14">14</option>
+            <option value="16">16</option><option value="18">18</option>
+            <option value="20">20</option><option value="24">24</option>
+            <option value="28">28</option><option value="36">36</option>
+            <option value="48">48</option><option value="72">72</option>
+          </select>
+          <button onclick="growFont(1)" title="Agrandir la police">A<svg class="svgi-sm" viewBox="0 0 20 20"><path d="M4 12l6-6 6 6"/></svg></button>
+          <button onclick="growFont(-1)" title="Réduire la police">A<svg class="svgi-sm" viewBox="0 0 20 20"><path d="M4 8l6 6 6-6"/></svg></button>
+          <button onclick="cmd('removeFormat')" title="Effacer toute la mise en forme">A<svg class="svgi-sm" viewBox="0 0 20 20"><path d="M9 14h8"/><path d="M5.3 14.3 12.8 6.8a1.8 1.8 0 0 1 2.6 0l1.3 1.3a1.8 1.8 0 0 1 0 2.6L9.5 18h-4l-2-2 1.8-1.7z"/></svg></button>
+        </div>
+        <div class="trow">
+          <button id="btnBold" onclick="cmd('bold')" title="Gras (Ctrl+B)"><b>G</b></button>
+          <button id="btnItalic" onclick="cmd('italic')" title="Italique (Ctrl+I)"><i>I</i></button>
+          <button id="btnUnderline" onclick="cmd('underline')" title="Souligné (Ctrl+U)"><u>S</u></button>
+          <button id="btnStrike" onclick="cmd('strikeThrough')" title="Barré"><s>ab</s></button>
+          <button id="btnSuperscript" onclick="cmd('superscript')" title="Exposant (Ctrl+Maj++)">x<sup>2</sup></button>
+          <button id="btnSubscript" onclick="cmd('subscript')" title="Indice (Ctrl+Maj+=)">x<sub>2</sub></button>
+          <div class="color-menu" title="Couleur de surbrillance du texte">
+            <button id="highlightColorButton" class="color-menu-btn" onclick="toggleColorPalette('highlightPalette', this)">
+              <span class="cm-glyph">ab</span>
+              <span class="color-preview" id="highlightColorPreview" style="background:#ffff00"></span>
+            </button>
+            <div class="color-palette" id="highlightPalette">
+              <button class="palette-action" data-color="transparent" onclick="applyHighlightColor('transparent')">Aucune couleur</button>
+              <div class="palette-title">Surlignages</div>
+              <div class="palette-grid">
+                <button class="swatch" data-color="#ffff00" style="background:#ffff00" onclick="applyHighlightColor('#ffff00')"></button>
+                <button class="swatch" data-color="#00ff00" style="background:#00ff00" onclick="applyHighlightColor('#00ff00')"></button>
+                <button class="swatch" data-color="#00ffff" style="background:#00ffff" onclick="applyHighlightColor('#00ffff')"></button>
+                <button class="swatch" data-color="#ff99cc" style="background:#ff99cc" onclick="applyHighlightColor('#ff99cc')"></button>
+                <button class="swatch" data-color="#ffcc00" style="background:#ffcc00" onclick="applyHighlightColor('#ffcc00')"></button>
+                <button class="swatch" data-color="#c6e0b4" style="background:#c6e0b4" onclick="applyHighlightColor('#c6e0b4')"></button>
+                <button class="swatch" data-color="#d9e2f3" style="background:#d9e2f3" onclick="applyHighlightColor('#d9e2f3')"></button>
+                <button class="swatch swatch-none" data-color="transparent" onclick="applyHighlightColor('transparent')">∅</button>
+              </div>
+              <div class="palette-title">Récentes</div>
+              <div class="palette-grid recent-grid" id="highlightRecentGrid"></div>
+              <button class="palette-action" onclick="openCustomColorPicker('highlightCustomColorInput')">Autres couleurs…</button>
+              <input id="highlightCustomColorInput" type="color" value="#ffff00" hidden onchange="applyHighlightColor(this.value)">
+            </div>
+          </div>
+          <div class="color-menu" title="Couleur de police">
+            <button id="textColorButton" class="color-menu-btn" onclick="toggleColorPalette('textPalette', this)">
+              <span class="cm-glyph">A</span>
+              <span class="color-preview" id="textColorPreview" style="background:#000000"></span>
+            </button>
+            <div class="color-palette" id="textPalette">
+              <button class="palette-action" data-color="automatic" onclick="applyTextColor('automatic')">Automatique</button>
+              <div class="palette-title">Couleurs du thème</div>
+              <div class="palette-grid">
+                <button class="swatch" data-color="#000000" style="background:#000000" onclick="applyTextColor('#000000')"></button>
+                <button class="swatch" data-color="#4472c4" style="background:#4472c4" onclick="applyTextColor('#4472c4')"></button>
+                <button class="swatch" data-color="#c00000" style="background:#c00000" onclick="applyTextColor('#c00000')"></button>
+                <button class="swatch" data-color="#ed7d31" style="background:#ed7d31" onclick="applyTextColor('#ed7d31')"></button>
+                <button class="swatch" data-color="#ffc000" style="background:#ffc000" onclick="applyTextColor('#ffc000')"></button>
+                <button class="swatch" data-color="#70ad47" style="background:#70ad47" onclick="applyTextColor('#70ad47')"></button>
+                <button class="swatch" data-color="#5b9bd5" style="background:#5b9bd5" onclick="applyTextColor('#5b9bd5')"></button>
+                <button class="swatch" data-color="#7030a0" style="background:#7030a0" onclick="applyTextColor('#7030a0')"></button>
+              </div>
+              <div class="palette-title">Récentes</div>
+              <div class="palette-grid recent-grid" id="textRecentGrid"></div>
+              <button class="palette-action" onclick="openCustomColorPicker('textCustomColorInput')">Autres couleurs…</button>
+              <input id="textCustomColorInput" type="color" value="#000000" hidden onchange="applyTextColor(this.value)">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="glabel">Police</div>
+    </div>
+    <div class="gsep"></div>
+    <div class="group">
+      <div class="tools tools-2rows">
+        <div class="trow">
+          <button id="btnBulletList" onclick="cmd('insertUnorderedList')" title="Puces"><svg class="svgi" viewBox="0 0 20 20"><circle cx="3.4" cy="5" r="1.3" fill="currentColor" stroke="none"/><circle cx="3.4" cy="10" r="1.3" fill="currentColor" stroke="none"/><circle cx="3.4" cy="15" r="1.3" fill="currentColor" stroke="none"/><line x1="7" y1="5" x2="17" y2="5"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="7" y1="15" x2="17" y2="15"/></svg></button>
+          <button id="btnNumberList" onclick="cmd('insertOrderedList')" title="Numérotation"><svg class="svgi" viewBox="0 0 20 20"><text x="0.5" y="6.6" font-size="5" fill="currentColor" stroke="none" font-family="Segoe UI, Arial">1</text><text x="0.5" y="11.6" font-size="5" fill="currentColor" stroke="none" font-family="Segoe UI, Arial">2</text><text x="0.5" y="16.6" font-size="5" fill="currentColor" stroke="none" font-family="Segoe UI, Arial">3</text><line x1="7" y1="5" x2="17" y2="5"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="7" y1="15" x2="17" y2="15"/></svg></button>
+          <button onclick="cmd('outdent')" title="Diminuer le retrait"><svg class="svgi" viewBox="0 0 20 20"><line x1="9" y1="4" x2="17" y2="4"/><line x1="9" y1="8" x2="17" y2="8"/><line x1="9" y1="12" x2="17" y2="12"/><line x1="9" y1="16" x2="17" y2="16"/><path d="M6.2 5.7 3.2 8.7l3 3"/></svg></button>
+          <button onclick="cmd('indent')" title="Augmenter le retrait"><svg class="svgi" viewBox="0 0 20 20"><line x1="9" y1="4" x2="17" y2="4"/><line x1="9" y1="8" x2="17" y2="8"/><line x1="9" y1="12" x2="17" y2="12"/><line x1="9" y1="16" x2="17" y2="16"/><path d="M3.2 5.7 6.2 8.7l-3 3"/></svg></button>
+          <button onclick="toggleMarks()" id="btnMarks" title="Afficher tout (marques de paragraphe)">¶</button>
+        </div>
+        <div class="trow">
+          <button id="btnAlignLeft" onclick="(()=>{const sel=window.getSelection();sel.rangeCount&&!sel.isCollapsed?alignSelectionOnly('left'):cmd('justifyLeft')})()" title="Aligner à gauche (une phrase/ligne sélectionnée, ou tout le paragraphe sans sélection)"><svg class="svgi" viewBox="0 0 20 20"><line x1="3" y1="4" x2="17" y2="4"/><line x1="3" y1="8" x2="11" y2="8"/><line x1="3" y1="12" x2="17" y2="12"/><line x1="3" y1="16" x2="11" y2="16"/></svg></button>
+          <button id="btnAlignCenter" onclick="(()=>{const sel=window.getSelection();sel.rangeCount&&!sel.isCollapsed?alignSelectionOnly('center'):cmd('justifyCenter')})()" title="Centrer (une phrase/ligne sélectionnée, ou tout le paragraphe sans sélection)"><svg class="svgi" viewBox="0 0 20 20"><line x1="3" y1="4" x2="17" y2="4"/><line x1="6" y1="8" x2="14" y2="8"/><line x1="3" y1="12" x2="17" y2="12"/><line x1="5" y1="16" x2="15" y2="16"/></svg></button>
+          <button id="btnAlignRight" onclick="(()=>{const sel=window.getSelection();sel.rangeCount&&!sel.isCollapsed?alignSelectionOnly('right'):cmd('justifyRight')})()" title="Aligner à droite (une phrase/ligne sélectionnée, ou tout le paragraphe sans sélection)"><svg class="svgi" viewBox="0 0 20 20"><line x1="3" y1="4" x2="17" y2="4"/><line x1="9" y1="8" x2="17" y2="8"/><line x1="3" y1="12" x2="17" y2="12"/><line x1="7" y1="16" x2="17" y2="16"/></svg></button>
+          <button id="btnAlignJustify" onclick="(()=>{const sel=window.getSelection();sel.rangeCount&&!sel.isCollapsed?alignSelectionOnly('justify'):cmd('justifyFull')})()" title="Justifier (une phrase/ligne sélectionnée, ou tout le paragraphe sans sélection)"><svg class="svgi" viewBox="0 0 20 20"><line x1="3" y1="4" x2="17" y2="4"/><line x1="3" y1="8" x2="17" y2="8"/><line x1="3" y1="12" x2="17" y2="12"/><line x1="3" y1="16" x2="13" y2="16"/></svg></button>
+          <select onchange="setLineHeight(this)" title="Interligne et espacement de paragraphe">
+            <option value="">⇅</option>
+            <option value="1.15">1,15</option><option value="1.5">1,5</option><option value="2">2,0</option>
+          </select>
+        </div>
+      </div>
+      <div class="glabel">Paragraphe</div>
+    </div>
+    <div class="gsep"></div>
+    <div class="group">
+      <div class="tools">
+        <div class="style-gallery" id="styleGallery">
+          <button class="style-card" data-block="p" onclick="applyStyleCard('p')">
+            <span class="sc-preview sc-normal">AaBbCcDd</span><span class="sc-name">Normal</span>
+          </button>
+          <button class="style-card" data-block="h1" onclick="applyStyleCard('h1')">
+            <span class="sc-preview sc-h1">AaBbCc</span><span class="sc-name">Titre 1</span>
+          </button>
+          <button class="style-card" data-block="h2" onclick="applyStyleCard('h2')">
+            <span class="sc-preview sc-h2">AaBbCc</span><span class="sc-name">Titre 2</span>
+          </button>
+          <button class="style-card" data-block="h3" onclick="applyStyleCard('h3')">
+            <span class="sc-preview sc-h3">AaBbCc</span><span class="sc-name">Titre 3</span>
+          </button>
+        </div>
+        <select id="styleSelect" onchange="applyStyle(this)" hidden aria-hidden="true">
+          <option value=""></option>
+          <option value="p">Normal</option>
+          <option value="h1">Titre 1</option>
+          <option value="h2">Titre 2</option>
+          <option value="h3">Titre 3</option>
+        </select>
+      </div>
+      <div class="glabel">Styles</div>
+    </div>
+    <div class="gsep"></div>
+    <div class="group">
+      <div class="tools">
+        <div class="stack">
+          <button class="sm-btn" onclick="openModal('findModal')" title="Rechercher (Ctrl+F)"><svg class="svgi" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5"/><line x1="12.3" y1="12.3" x2="17" y2="17"/></svg> Rechercher</button>
+          <button class="sm-btn" onclick="openModal('findModal')" title="Remplacer (Ctrl+H)"><svg class="svgi" viewBox="0 0 20 20"><path d="M3 6.5h9"/><path d="M9 3.5l3 3-3 3"/><path d="M17 13.5H8"/><path d="M11 16.5l-3-3 3-3"/></svg> Remplacer</button>
+          <button class="sm-btn" onclick="selectAllDoc()" title="Sélectionner tout (Ctrl+A)"><svg class="svgi" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="1" stroke-dasharray="2.6 2.2"/></svg> Sélectionner</button>
+        </div>
+      </div>
+      <div class="glabel">Édition</div>
+    </div>
+  </div>
+
+
+  <div class="tabpane hidden" id="tab-mep">
+    <div class="group">
+      <div class="tools">
+        <select onchange="setMargins(this.value)" title="Marges">
+          <option value="60,70">Marges : Normales</option>
+          <option value="30,35">Marges : Étroites</option>
+          <option value="80,100">Marges : Larges</option>
+        </select>
+      </div>
+      <div class="glabel">Marges</div>
+    </div>
+    <div class="gsep"></div>
+    <div class="group">
+      <div class="tools">
+        <button class="big-btn" onclick="setOrientation('portrait')"><span class="ico"><svg class="svgi-lg" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="1"/></svg></span>Portrait</button>
+        <button class="big-btn" onclick="setOrientation('paysage')"><span class="ico"><svg class="svgi-lg" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="1"/></svg></span>Paysage</button>
+      </div>
+      <div class="glabel">Orientation</div>
+    </div>
+    <div class="gsep"></div>
+    <div class="group">
+      <div class="tools">
+        <button class="big-btn" onclick="window.print()"><span class="ico"><svg class="svgi-lg" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="6" rx="1"/><rect x="3" y="9" width="18" height="8" rx="1"/><rect x="7" y="14" width="10" height="7"/></svg></span>Imprimer</button>
+      </div>
+      <div class="glabel">Impression</div>
+    </div>
+  </div>
+
+  <div class="tabpane hidden" id="tab-affichage">
+    <div class="group">
+      <div class="tools">
+        <button class="big-btn" onclick="setZoom(100)"><span class="ico"><svg class="svgi-lg" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></svg></span>100 %</button>
+        <button class="big-btn" onclick="fitPageWidth()"><span class="ico"><svg class="svgi-lg" viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/></svg></span>Largeur<br>de page</button>
+      </div>
+      <div class="glabel">Zoom</div>
+    </div>
+    <div class="gsep"></div>
+    <div class="group">
+      <div class="tools">
+        <label class="chk"><input type="checkbox" checked onchange="toggleRuler(this.checked)"> Règle</label>
+        <label class="chk"><input type="checkbox" checked id="chkTaskPane" onchange="toggleTaskPane(this.checked)"> Volet Exercices</label>
+      </div>
+      <div class="glabel">Afficher</div>
+    </div>
+  </div>
+
+  <div class="tabpane hidden" id="tab-tabletools">
+    <div class="group">
+      <div class="tools">
+        <span class="table-context-chip" id="tableContextInfo">Tableau 0×0 · Cellule —</span>
+      </div>
+      <div class="glabel">Contexte</div>
+    </div>
+    <div class="gsep"></div>
+    <div class="group">
+      <div class="tools">
+        <div class="stack">
+          <button class="sm-btn" onclick="insertTableRow('above')"><svg class="svgi-sm" viewBox="0 0 20 20"><rect x="3" y="9" width="14" height="8"/><path d="M10 2v5"/><path d="M7.5 4.5 10 2l2.5 2.5"/></svg> Insérer au-dessus</button>
+          <button class="sm-btn" onclick="insertTableRow('below')"><svg class="svgi-sm" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="8"/><path d="M10 18v-5"/><path d="M7.5 15.5 10 18l2.5-2.5"/></svg> Insérer en dessous</button>
+          <button class="sm-btn" onclick="deleteTableRow()"><svg class="svgi-sm" viewBox="0 0 20 20"><rect x="3" y="7" width="14" height="6"/><line x1="5" y1="10" x2="15" y2="10"/></svg> Supprimer la ligne</button>
+        </div>
+      </div>
+      <div class="glabel">Lignes</div>
+    </div>
+    <div class="gsep"></div>
+    <div class="group">
+      <div class="tools">
+        <div class="stack">
+          <button class="sm-btn" onclick="insertTableColumn('left')"><svg class="svgi-sm" viewBox="0 0 20 20"><rect x="9" y="3" width="8" height="14"/><path d="M2 10h5"/><path d="M4.5 7.5 2 10l2.5 2.5"/></svg> Insérer à gauche</button>
+          <button class="sm-btn" onclick="insertTableColumn('right')"><svg class="svgi-sm" viewBox="0 0 20 20"><rect x="3" y="3" width="8" height="14"/><path d="M18 10h-5"/><path d="M15.5 7.5 18 10l-2.5 2.5"/></svg> Insérer à droite</button>
+          <button class="sm-btn" onclick="deleteTableColumn()"><svg class="svgi-sm" viewBox="0 0 20 20"><rect x="7" y="3" width="6" height="14"/><line x1="10" y1="5" x2="10" y2="15"/></svg> Supprimer la colonne</button>
+        </div>
+      </div>
+      <div class="glabel">Colonnes</div>
+    </div>
+    <div class="gsep"></div>
+    <div class="group">
+      <div class="tools">
+        <div class="stack">
+          <button class="sm-btn" onclick="mergeCellRight()"><svg class="svgi-sm" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="12"/><line x1="10" y1="4" x2="10" y2="8"/><line x1="10" y1="12" x2="10" y2="16"/><path d="M7 10h6"/><path d="M10.5 7.5 13 10l-2.5 2.5"/></svg> Fusionner à droite</button>
+          <button class="sm-btn" onclick="mergeCellDown()"><svg class="svgi-sm" viewBox="0 0 20 20"><rect x="4" y="2" width="12" height="16"/><line x1="4" y1="10" x2="8" y2="10"/><line x1="12" y1="10" x2="16" y2="10"/><path d="M10 7v6"/><path d="M7.5 10.5 10 13l2.5-2.5"/></svg> Fusionner en bas</button>
+          <button class="sm-btn" onclick="mergeCellRange()" title="Fusionne toutes les cellules actuellement sélectionnées (glisser, ou sélecteur de ligne/colonne/tableau)"><svg class="svgi-sm" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14"/><line x1="10" y1="3" x2="10" y2="17" stroke-dasharray="2 2"/><path d="M6.5 10h7"/><path d="M10.5 7.5 13 10l-2.5 2.5"/><path d="M9.5 7.5 7 10l2.5 2.5"/></svg> Fusionner la sélection</button>
+          <button class="sm-btn" onclick="splitTableCell()"><svg class="svgi-sm" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="12"/><line x1="10" y1="4" x2="10" y2="16"/><path d="M6.5 10h-2m0 0 1.3-1.3M4.5 10l1.3 1.3"/><path d="M13.5 10h2m0 0-1.3-1.3M15.5 10l-1.3 1.3"/></svg> Fractionner</button>
+        </div>
+      </div>
+      <div class="glabel">Fusionner</div>
+    </div>
+    <div class="gsep"></div>
+    <div class="group">
+      <div class="tools tools-2rows">
+        <div class="trow">
+          <button onclick="setCellVerticalAlign('top')" title="Aligner en haut"><svg class="svgi-sm" viewBox="0 0 20 20"><line x1="4" y1="3" x2="16" y2="3"/><path d="M10 5v11"/><path d="M7 8l3-3 3 3"/></svg></button>
+          <button onclick="setCellVerticalAlign('middle')" title="Centrer verticalement"><svg class="svgi-sm" viewBox="0 0 20 20"><line x1="4" y1="10" x2="16" y2="10"/><path d="M10 2v5"/><path d="M10 18v-5"/><path d="M7.5 4.5 10 2l2.5 2.5"/><path d="M7.5 15.5 10 18l2.5-2.5"/></svg></button>
+          <button onclick="setCellVerticalAlign('bottom')" title="Aligner en bas"><svg class="svgi-sm" viewBox="0 0 20 20"><line x1="4" y1="17" x2="16" y2="17"/><path d="M10 4v11"/><path d="M7 12l3 3 3-3"/></svg></button>
+        </div>
+        <div class="trow">
+          <button onclick="setCellTextAlign('left')" title="Texte à gauche"><svg class="svgi-sm" viewBox="0 0 20 20"><line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="11" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/></svg></button>
+          <button onclick="setCellTextAlign('center')" title="Texte centré"><svg class="svgi-sm" viewBox="0 0 20 20"><line x1="3" y1="5" x2="17" y2="5"/><line x1="6" y1="10" x2="14" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/></svg></button>
+          <button onclick="setCellTextAlign('right')" title="Texte à droite"><svg class="svgi-sm" viewBox="0 0 20 20"><line x1="3" y1="5" x2="17" y2="5"/><line x1="9" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/></svg></button>
+        </div>
+      </div>
+      <div class="glabel">Alignement</div>
+    </div>
+    <div class="gsep"></div>
+    <div class="group">
+      <div class="tools tools-2rows">
+        <div class="trow">
+          <button class="shade-btn" style="--shade:#fff2cc" onclick="setCellBackground('#fff2cc')" title="Trame sable"></button>
+          <button class="shade-btn" style="--shade:#ddebf7" onclick="setCellBackground('#ddebf7')" title="Trame bleue"></button>
+          <button class="shade-btn" style="--shade:#e2f0d9" onclick="setCellBackground('#e2f0d9')" title="Trame verte"></button>
+          <button onclick="clearCellBackground()" title="Aucune trame"><svg class="svgi-sm" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><line x1="5" y1="15" x2="15" y2="5"/></svg></button>
+        </div>
+        <div class="trow">
+          <button onclick="setCellBorder('all')" title="Toutes les bordures"><svg class="svgi-sm" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="10" y1="3" x2="10" y2="17"/></svg></button>
+          <button onclick="setCellBorder('outer')" title="Bordures extérieures"><svg class="svgi-sm" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14"/></svg></button>
+          <button onclick="setCellBorder('none')" title="Aucune bordure"><svg class="svgi-sm" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" stroke-dasharray="2.5 2"/></svg></button>
+          <select id="tableStyleSelectContext" onchange="applyTableStyle(this.value)" title="Style de tableau">
+            <option value="table-style-grid-blue">Quadrillage bleu</option>
+            <option value="table-style-list-light">Liste claire</option>
+            <option value="table-style-accent-dark">Accent soutenu</option>
+            <option value="table-style-minimal">Minimal</option>
+          </select>
+        </div>
+      </div>
+      <div class="glabel">Trame et bordures</div>
+    </div>
+    <div class="gsep"></div>
+    <div class="group">
+      <div class="tools">
+        <div class="stack">
+          <button class="sm-btn" onclick="resizeCurrentColumn(-20)"><svg class="svgi-sm" viewBox="0 0 20 20"><line x1="3" y1="10" x2="17" y2="10"/><path d="M6.5 7 3 10l3.5 3"/><path d="M13.5 7 17 10l-3.5 3"/></svg> Colonne plus fine</button>
+          <button class="sm-btn" onclick="resizeCurrentColumn(20)"><svg class="svgi-sm" viewBox="0 0 20 20"><line x1="3" y1="10" x2="17" y2="10"/><path d="M3 7v6"/><path d="M17 7v6"/></svg> Colonne plus large</button>
+          <button class="sm-btn" onclick="distributeTableColumns()"><svg class="svgi-sm" viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="12"/><line x1="7.3" y1="4" x2="7.3" y2="16"/><line x1="12.6" y1="4" x2="12.6" y2="16"/></svg> Uniformiser</button>
+        </div>
+      </div>
+      <div class="glabel">Taille de cellule</div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="editor-area">
+    <div class="zoom-wrap" id="zoomWrap">
+      <div class="ruler" id="ruler"></div>
+      <div class="page-meta" id="pageMeta" hidden>
+        <span id="pageFormatLabel">A4 · Portrait</span>
+        <span id="pageMarginLabel">Marges normales</span>
+      </div>
+      <div class="page-shell" id="pageShell">
+        <div class="page-header-band">
+          <span id="docHeaderLeft">Document d'entraînement</span>
+          <span id="docHeaderRight">Élève : —</span>
+        </div>
+        <div id="editor" contenteditable="true" oninput="updateCount()" spellcheck="true"></div>
+        <div class="page-overlays" id="pageOverlays" aria-hidden="true"></div>
+        <div class="table-resize-handle hidden" id="tableResizeHandle" aria-hidden="true"></div>
+        <div class="table-row-resize-handle hidden" id="tableRowResizeHandle" aria-hidden="true"></div>
+        <div class="table-row-selector hidden" id="tableRowSelector" title="Sélectionner la ligne" aria-hidden="true">▶</div>
+        <div class="table-col-selector hidden" id="tableColSelector" title="Sélectionner la colonne" aria-hidden="true">▼</div>
+        <div class="table-move-handle hidden" id="tableMoveHandle" title="Sélectionner le tableau entier" aria-hidden="true">✥</div>
+        <div class="img-selbox hidden" id="imgSelBox" aria-hidden="true">
+          <div class="img-handle" data-h="nw"></div><div class="img-handle" data-h="n"></div><div class="img-handle" data-h="ne"></div>
+          <div class="img-handle" data-h="w"></div><div class="img-handle" data-h="e"></div>
+          <div class="img-handle" data-h="sw"></div><div class="img-handle" data-h="s"></div><div class="img-handle" data-h="se"></div>
+        </div>
+        <div class="page-footer-band">
+          <span id="docFooterLeft">Mini-Word · Exercice</span>
+          <span id="docFooterCenter">Français (Suisse)</span>
+          <span id="docFooterRight">Page 1</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside id="taskPane">
+    <div class="pane-title">
+      <h2>Exercices</h2>
+      <button class="pane-close" onclick="toggleTaskPane(false)" title="Fermer le volet"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><line x1="5" y1="5" x2="15" y2="15"/><line x1="15" y1="5" x2="5" y2="15"/></svg></button>
+    </div>
+    <div class="panel-head">
+      <div class="levels">
+        <button class="level-btn d active" id="lb-debutant" onclick="selectLevel('debutant')"><span class="lvl-dot"></span>Débutant</button>
+        <button class="level-btn i" id="lb-intermediaire" onclick="selectLevel('intermediaire')"><span class="lvl-dot"></span>Interméd.</button>
+        <button class="level-btn a" id="lb-avance" onclick="selectLevel('avance')"><span class="lvl-dot"></span>Avancé</button>
+        <button class="level-btn e" id="lb-expert" onclick="selectLevel('expert')"><span class="lvl-dot"></span>Expert</button>
+      </div>
+      <div class="ex-nav">
+        <button onclick="changeEx(-1)" title="Exercice précédent">◀</button>
+        <div class="ex-title" id="exTitle">—</div>
+        <button onclick="changeEx(1)" title="Exercice suivant">▶</button>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progress"></div></div>
+      <div class="progress-label"><span id="progressLabel">—</span><span id="hintCount"></span></div>
+    </div>
+    <div class="consignes" id="consignes"></div>
+    <div class="panel-foot">
+      <button class="btn btn-primary" onclick="loadExercise()"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><rect x="4" y="2" width="9" height="12" rx="1"/><path d="M9 16v-5"/><path d="M6.5 13.5 9 16l2.5-2.5"/></svg> Charger</button>
+      <button class="btn btn-success" onclick="verify(true)"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><path d="M4 10.3l4 4 8-9"/></svg> Vérifier</button>
+      <button class="btn btn-warn" onclick="showModel()"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.1"/></svg> Modèle</button>
+      <button class="btn btn-ghost" onclick="exportDoc()"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><rect x="3.5" y="3" width="13" height="14" rx="1"/><path d="M10 6.5v6"/><path d="M7.3 10 10 12.7 12.7 10"/><line x1="6" y1="15" x2="14" y2="15"/></svg> Exporter</button>
+    </div>
+  </aside>
+</main>
+
+<button class="pane-reopen hidden" id="paneReopen" onclick="toggleTaskPane(true)" title="Afficher le volet Exercices"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><rect x="4" y="3" width="12" height="15" rx="1"/><rect x="7" y="1.8" width="6" height="2.6" rx="0.8"/><line x1="6.8" y1="9" x2="13.2" y2="9"/><line x1="6.8" y1="12" x2="13.2" y2="12"/></svg> Exercices</button>
+
+<footer class="statusbar">
+  <div class="status-left">
+    <span id="pageInfo" class="st-item">Page 1 sur 1</span>
+    <span id="wordCount" class="st-item st-click" onclick="openStats()" title="Statistiques du document">0 mot · 0 caractère</span>
+    <span id="docStats" class="st-hidden">0 paragraphe</span>
+    <span class="st-item" title="Vérification orthographique"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><path d="M4 10.3l4 4 8-9"/></svg> <span id="langInfo">Français (Suisse)</span></span>
+    <span id="cursorInfo" class="st-item">Ligne 1, Col 1</span>
+    <span id="selectionInfo" class="st-item">Aucune sélection</span>
+    <span id="docMode" class="st-item">Portrait · Marges normales</span>
+  </div>
+  <div class="zoombar">
+    <span id="viewMode" class="st-hidden">Disposition d'impression</span>
+    <button class="view-btn" onclick="setViewMode('lecture', this)" title="Mode Lecture"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><path d="M10 5.2c-1.6-1.4-3.7-2.1-6.3-2.1v11.4c2.6 0 4.7.7 6.3 2.1 1.6-1.4 3.7-2.1 6.3-2.1V3.1c-2.6 0-4.7.7-6.3 2.1z"/><line x1="10" y1="5.2" x2="10" y2="16.5"/></svg></button>
+    <button class="view-btn active" onclick="setViewMode('impression', this)" title="Disposition d'impression"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><rect x="5" y="2" width="10" height="16" rx="1"/><line x1="7.3" y1="6.2" x2="12.7" y2="6.2"/><line x1="7.3" y1="9.5" x2="12.7" y2="9.5"/></svg></button>
+    <button class="view-btn" onclick="setViewMode('web', this)" title="Web"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.3"/><ellipse cx="10" cy="10" rx="3.1" ry="7.3"/><line x1="2.9" y1="10" x2="17.1" y2="10"/></svg></button>
+    <button onclick="setZoom(zoomVal-10)" title="Zoom arrière">−</button>
+    <input type="range" min="50" max="200" value="100" id="zoomSlider" oninput="setZoom(+this.value)">
+    <button onclick="setZoom(zoomVal+10)" title="Zoom avant">＋</button>
+    <span id="zoomLabel" class="zoom-pct" onclick="setZoom(100)" title="Rétablir à 100 %">100%</span>
+  </div>
+</footer>
+
+<div class="mini-toolbar" id="miniToolbar" aria-hidden="true">
+  <select onchange="setFontFamily(this.value); hideMiniToolbar()" title="Police">
+    <option value="Aptos">Aptos</option><option value="Calibri">Calibri</option>
+    <option value="Arial">Arial</option><option value="Georgia">Georgia</option>
+    <option value="Times New Roman">Times New Roman</option>
+  </select>
+  <button onmousedown="event.preventDefault()" onclick="cmd('bold')"><b>G</b></button>
+  <button onmousedown="event.preventDefault()" onclick="cmd('italic')"><i>I</i></button>
+  <button onmousedown="event.preventDefault()" onclick="cmd('underline')"><u>S</u></button>
+  <button onmousedown="event.preventDefault()" onclick="applyHighlightColor(recentHighlightColors[0]||'#ffff00')" title="Surligner"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><path d="M12.5 2.5a2 2 0 0 1 2.8 0l1.7 1.7a2 2 0 0 1 0 2.8L8.5 15.5l-4 1 1-4L12.5 2.5z"/></svg></button>
+  <button onmousedown="event.preventDefault()" onclick="applyTextColor(recentTextColors[0]||'#c00000')" title="Couleur de police">A</button>
+  <button onmousedown="event.preventDefault()" onclick="cmd('insertUnorderedList')" title="Puces"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><circle cx="3.4" cy="5" r="1.3" fill="currentColor" stroke="none"/><circle cx="3.4" cy="10" r="1.3" fill="currentColor" stroke="none"/><circle cx="3.4" cy="15" r="1.3" fill="currentColor" stroke="none"/><line x1="7" y1="5" x2="17" y2="5"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="7" y1="15" x2="17" y2="15"/></svg></button>
+</div>
+
+<div class="context-menu" id="contextMenu" aria-hidden="true">
+  <button onclick="docCut(); hideContextMenu()"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><circle cx="5" cy="5.3" r="1.9"/><circle cx="5" cy="14.7" r="1.9"/><line x1="6.4" y1="6.5" x2="17" y2="15.5"/><line x1="6.4" y1="13.5" x2="17" y2="4.5"/></svg> Couper</button>
+  <button onclick="docCopy(); hideContextMenu()"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><rect x="3" y="3" width="10.5" height="10.5" rx="1" fill="#fff"/><rect x="6.5" y="6.5" width="10.5" height="10.5" rx="1"/></svg> Copier</button>
+  <button onclick="pasteFromClipboard(); hideContextMenu()"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><rect x="4" y="3" width="12" height="15" rx="1"/><rect x="7" y="1.8" width="6" height="2.6" rx="0.8"/><line x1="6.8" y1="9" x2="13.2" y2="9"/><line x1="6.8" y1="12" x2="13.2" y2="12"/></svg> Coller</button>
+  <div class="cm-sep cm-table-only hidden" id="cmTableSep1"></div>
+  <div class="cm-table-only hidden" id="cmTableSection">
+    <button onclick="insertTableRow('above'); hideContextMenu()">Insérer une ligne au-dessus</button>
+    <button onclick="insertTableRow('below'); hideContextMenu()">Insérer une ligne en dessous</button>
+    <button onclick="deleteTableRow(); hideContextMenu()">Supprimer la ligne</button>
+    <div class="cm-sep"></div>
+    <button onclick="insertTableColumn('left'); hideContextMenu()">Insérer une colonne à gauche</button>
+    <button onclick="insertTableColumn('right'); hideContextMenu()">Insérer une colonne à droite</button>
+    <button onclick="deleteTableColumn(); hideContextMenu()">Supprimer la colonne</button>
+    <div class="cm-sep"></div>
+    <button id="cmMergeRight" onclick="mergeCellRight(); hideContextMenu()">Fusionner à droite</button>
+    <button id="cmMergeDown" onclick="mergeCellDown(); hideContextMenu()">Fusionner en dessous</button>
+    <button id="cmMergeRange" class="hidden" onclick="mergeCellRange(); hideContextMenu()">Fusionner les cellules sélectionnées</button>
+    <button onclick="splitTableCell(); hideContextMenu()">Scinder la cellule</button>
+    <div class="cm-sep"></div>
+    <button onclick="setCellBorder('all'); hideContextMenu()">Bordures : toutes</button>
+    <button onclick="setCellBorder('none'); hideContextMenu()">Bordures : aucune</button>
+    <button onclick="setCellBackground(recentHighlightColors[0]||'#ffff00'); hideContextMenu()">Trame de fond</button>
+  </div>
+  <div class="cm-sep"></div>
+  <button onclick="cmd('insertUnorderedList'); hideContextMenu()"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><circle cx="3.4" cy="5" r="1.3" fill="currentColor" stroke="none"/><circle cx="3.4" cy="10" r="1.3" fill="currentColor" stroke="none"/><circle cx="3.4" cy="15" r="1.3" fill="currentColor" stroke="none"/><line x1="7" y1="5" x2="17" y2="5"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="7" y1="15" x2="17" y2="15"/></svg> Puces</button>
+  <button onclick="cmd('insertOrderedList'); hideContextMenu()"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><text x="0.5" y="6.6" font-size="5" fill="currentColor" stroke="none" font-family="Segoe UI, Arial">1</text><text x="0.5" y="11.6" font-size="5" fill="currentColor" stroke="none" font-family="Segoe UI, Arial">2</text><text x="0.5" y="16.6" font-size="5" fill="currentColor" stroke="none" font-family="Segoe UI, Arial">3</text><line x1="7" y1="5" x2="17" y2="5"/><line x1="7" y1="10" x2="17" y2="10"/><line x1="7" y1="15" x2="17" y2="15"/></svg> Numérotation</button>
+  <div class="cm-sep"></div>
+  <button onclick="openModal('findModal'); hideContextMenu()"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5"/><line x1="12.3" y1="12.3" x2="17" y2="17"/></svg> Rechercher…</button>
+</div>
+
+<div class="backstage" id="backstage">
+  <div class="bs-rail">
+    <button class="bs-back" onclick="toggleBackstage(false)" title="Retour au document"><svg class="svgi bs-back-icon" viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+    <div class="bs-brand">Mini-Word</div>
+    <button class="bs-item" onclick="bsAction('home')">Accueil</button>
+    <button class="bs-item" onclick="bsAction('info')">Informations</button>
+    <button class="bs-item" onclick="bsAction('new')">Nouveau</button>
+    <button class="bs-item" onclick="bsAction('open')">Ouvrir</button>
+    <div class="bs-sep"></div>
+    <button class="bs-item" onclick="bsAction('save')">Enregistrer</button>
+    <button class="bs-item" onclick="bsAction('export')">Exporter</button>
+    <button class="bs-item" onclick="bsAction('print')">Imprimer</button>
+    <div class="bs-sep"></div>
+    <button class="bs-item" onclick="toggleBackstage(false)">Fermer</button>
+  </div>
+  <div class="bs-content">
+    <div id="bsBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-bg" id="tableModal">
+  <div class="modal">
+    <div class="modal-titlebar"><h3><svg class="svgi" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="1"/><line x1="2.5" y1="8" x2="17.5" y2="8"/><line x1="2.5" y1="12.3" x2="17.5" y2="12.3"/><line x1="7.7" y1="3.5" x2="7.7" y2="16.5"/><line x1="12.3" y1="3.5" x2="12.3" y2="16.5"/></svg>Insérer un tableau</h3><button class="modal-x" onclick="closeModal('tableModal')" title="Fermer" aria-label="Fermer"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><line x1="5" y1="5" x2="15" y2="15"/><line x1="15" y1="5" x2="5" y2="15"/></svg></button></div>
+    <label>Nombre de lignes</label><input type="number" id="tRows" value="3" min="1" max="15">
+    <label>Nombre de colonnes</label><input type="number" id="tCols" value="3" min="1" max="10">
+    <div class="row">
+      <button class="btn btn-primary" style="flex:1" onclick="insertTable()">OK</button>
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('tableModal')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="findModal">
+  <div class="modal">
+    <div class="modal-titlebar"><h3><svg class="svgi" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5"/><line x1="12.3" y1="12.3" x2="17" y2="17"/></svg>Rechercher et remplacer</h3><button class="modal-x" onclick="closeModal('findModal')" title="Fermer" aria-label="Fermer"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><line x1="5" y1="5" x2="15" y2="15"/><line x1="15" y1="5" x2="5" y2="15"/></svg></button></div>
+    <label>Rechercher</label><input type="text" id="findText">
+    <label>Remplacer par</label><input type="text" id="replaceText">
+    <div class="row">
+      <button class="btn btn-primary" style="flex:1" onclick="replaceAll()">Remplacer tout</button>
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('findModal')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="statsModal">
+  <div class="modal">
+    <div class="modal-titlebar"><h3><svg class="svgi" viewBox="0 0 20 20"><line x1="4" y1="17" x2="16" y2="17"/><rect x="4.5" y="11" width="3" height="6"/><rect x="8.5" y="7" width="3" height="10"/><rect x="12.5" y="3" width="3" height="14"/></svg>Statistiques</h3><button class="modal-x" onclick="closeModal('statsModal')" title="Fermer" aria-label="Fermer"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><line x1="5" y1="5" x2="15" y2="15"/><line x1="15" y1="5" x2="5" y2="15"/></svg></button></div>
+    <table class="stats-table" id="statsTable"></table>
+    <div class="row" style="margin-top:12px">
+      <button class="btn btn-primary" style="flex:1" onclick="closeModal('statsModal')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modelModal">
+  <div class="modal modal-large">
+    <div class="modal-titlebar"><h3><svg class="svgi" viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.2"/></svg>Modèle — résultat attendu</h3><button class="modal-x" onclick="closeModal('modelModal')" title="Fermer" aria-label="Fermer"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><line x1="5" y1="5" x2="15" y2="15"/><line x1="15" y1="5" x2="5" y2="15"/></svg></button></div>
+    <div class="model-body" id="modelBody"></div>
+    <div class="close-row"><button class="btn btn-primary" onclick="closeModal('modelModal')">Fermer</button></div>
+  </div>
+</div>
+
+<div class="victory" id="victory">
+  <h2>🎉 Bravo !</h2>
+  <div class="stars" id="victoryStars"></div>
+  <p id="victoryText"></p>
+  <div class="detail" id="victoryDetail"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-ghost" onclick="closeVictory(false); exportDoc()"><svg class="svgi svgi-sm" viewBox="0 0 20 20"><rect x="3.5" y="3" width="13" height="14" rx="1"/><path d="M10 6.5v6"/><path d="M7.3 10 10 12.7 12.7 10"/><line x1="6" y1="15" x2="14" y2="15"/></svg> Exporter mon travail</button>
+    <button class="btn btn-success" onclick="closeVictory(true)" id="nextBtn">Exercice suivant ➜</button>
+    <button class="btn btn-ghost" onclick="closeVictory(false)">Rester ici</button>
+  </div>
+</div>
+
+<script src="js/editeur-exercice-v2.js"></script>
+<script src="js/exercises-debutant.js"></script>
+<script src="js/exercises-intermediaire.js"></script>
+<script src="js/exercises-avance.js"></script>
+<script src="js/exercises-expert.js"></script>
+<script src="js/exercises-index.js"></script>
+<script src="js/word-ui.js"></script>
+</body>
+</html>
